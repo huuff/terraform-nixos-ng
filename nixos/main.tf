@@ -70,6 +70,12 @@ variable "flake" {
   }
 }
 
+variable "triggers" {
+  type = map(string)
+  default = {}
+  description = "Extra values that, when changed, force re-run of the NixOS deploy."
+}
+
 locals {
   components = split("#", var.flake)
 
@@ -85,9 +91,9 @@ data "external" "instantiate" {
 }
 
 resource "null_resource" "deploy" {
-  triggers = {
+  triggers = merge({
     derivation = data.external.instantiate.result["path"]
-  }
+  }, var.triggers)
 
   provisioner "local-exec" {
     environment = {
